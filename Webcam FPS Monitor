@@ -1,0 +1,49 @@
+using System.Diagnostics;
+using OpenCvSharp;
+
+VideoCapture camera = new VideoCapture(0);
+Mat img = new Mat();
+Stopwatch timer = Stopwatch.StartNew();
+double lastTime = timer.Elapsed.TotalSeconds;
+
+try
+{
+    while (true)
+    {
+        bool ok = camera.Read(img);
+        if (!ok || img.Empty())
+        {
+            break;
+        }
+
+        // Put YOLO / ONNX detection stuff here later
+
+        double now = timer.Elapsed.TotalSeconds;
+        double diff = now - lastTime;
+        if (diff < 0.0001)
+        {
+            diff = 0.0001;
+        }
+        double fps = 1.0 / diff;
+        lastTime = now;
+
+        string label = "FPS: " + fps.ToString("F1");
+        Point pos = new Point(20, 40);
+        Scalar green = new Scalar(0, 255, 0);
+
+        Cv2.PutText(img, label, pos, HersheyFonts.HersheySimplex, 0.8, green, 2);
+        Cv2.ImShow("Webcam FPS Monitor", img);
+
+        int key = Cv2.WaitKey(1);
+        if (key == 'q')
+        {
+            break;
+        }
+    }
+}
+finally
+{
+    camera.Release();
+    img.Dispose();
+    Cv2.DestroyAllWindows();
+}
